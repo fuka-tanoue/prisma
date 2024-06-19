@@ -1,0 +1,26 @@
+{
+  "name": "app",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "dev": "tsx --watch ./index.ts",
+    "generate": "prisma generate",
+    "migrate": "prisma migrate dev --name init"
+  },
+  "prisma": {
+    "schema": "db/schema.prisma"
+  },
+  "type": "module",
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@prisma/client": "^5.15.0",
+    "tsx": "^4.15.6",
+    "typescript": "^5.4.5"
+  },
+  "devDependencies": {
+    "prisma": "^5.15.0",
+    "xo": "^0.58.0"
+  }
+}
