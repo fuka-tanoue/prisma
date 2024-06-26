@@ -8,6 +8,7 @@ services:
     working_dir: /app
     ports:
       - "5555:5555"
+      - "9000:9000"
     volumes:
       - .:/app
   db:
