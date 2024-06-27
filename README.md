@@ -1,3 +1,4 @@
+### コンテナに入ったら↓
 ```
 npm install
 npm run dev
@@ -7,20 +8,26 @@ npm run dev
 open http://localhost:9000
 ```
 
-### Dockerコンテナの入り方
+### コンテナ立ち上げ
+
+```bash
+docker comose up
+```
+
+### Docker コンテナの入り方
 
 ```bash
 docker exec -it prisma_tutorial_app bash
 ```
 
-### schemaをいじったら
+### schema をいじったら
 
 ```bash
-npm run generate
+npm run generate //typescriptの型を作ってくれる
 npm run migrate
 ```
 
-### DBの中身の確認
+### DB の中身の確認
 
 ```bash
 npm run studio
