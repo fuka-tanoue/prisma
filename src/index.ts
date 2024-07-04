@@ -4,8 +4,14 @@ import {PrismaClient} from '@prisma/client';
 
 const app = new Hono();
 
-const prisma = new PrismaClient();
-
+const prisma = new PrismaClient({
+	log: [
+	  {
+		emit: "stdout",
+		level: "query",
+	  },
+	],
+  });
 
 app.get('/', c => c.text('Hello Hono!'));
 
@@ -77,6 +83,60 @@ app.delete('/users/:id', async c => {
 	})
 	return c.text('user deleted');
 }	)
+
+
+//プロフィールを作成
+app.post('/users/:id/profile', async c => {
+	const {id} = c.req.param();
+	//1.パスパラメーターのuser id からその対象のユーザーを取得する
+	//findUniqueOrThrowは見つからなかった場合エラー(例外)を返す
+	const user=await prisma.user.findUniqueOrThrow({
+		where: {
+			id: Number(id)
+		}
+	})
+	const req=await c.req.json();
+	//2.profileを作成する
+	const profile=await prisma.profile.create({
+		data: {
+			name:req.name,
+			phone_number:req.phone_number,
+			address:req.address,
+			userId:user.id
+		}
+	})
+	return c.json(profile);
+}
+)
+
+//プロフィールを含めた一覧取得
+app.get('/profile', async c => {
+	const users = await prisma.user.findMany({
+		//明示的にProfileを含めないと出てこない
+		include: {
+			Profile: true
+		},
+		where: {
+			Profile: {
+				isNot: null
+		}}
+	});
+	return c.json(users);
+})
+
+//指定したidのユーザーを取得（プロフィールを含めた）
+app.get('/users/:id/profile', async c => {
+	const {id} = c.req.param();
+	const user = await prisma.user.findUniqueOrThrow({
+		where: {
+			id: Number(id)
+		},
+		include: {
+			Profile: true
+		}
+	})
+	return c.json(user);
+})
 
 const port = 9000;
 console.log(`Server is running on port ${port}`);

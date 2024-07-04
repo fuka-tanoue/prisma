@@ -18,5 +18,6 @@ model Profile {
   name         String
   phone_number String
   userId       Int    @unique
+  address      String
   user         User   @relation(fields: [userId], references: [id])
 }
