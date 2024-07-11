@@ -1,6 +1,7 @@
 import {serve} from '@hono/node-server';
 import {Hono} from 'hono';
 import {PrismaClient} from '@prisma/client';
+import { stat } from 'fs';
 
 const app = new Hono();
 
@@ -136,6 +137,42 @@ app.get('/users/:id/profile', async c => {
 		}
 	})
 	return c.json(user);
+})
+
+//1.パスパラメーターのuser id からその対象のユーザーを取得する
+//2.tweetを作成する
+//3.作成したtweetを返す
+app.post('/users/:id/tweet', async c => {
+	const {id} = c.req.param();
+	try{
+		const user = await prisma.user.findUniqueOrThrow({
+			where: {
+				id: Number(id)
+			}
+		})
+		const body = await c.req.json();
+		const tweet = await prisma.tweet.create({
+			data: {
+				title:body.title,
+				content: body.content,
+				userId: user.id,
+			}
+		})
+		return c.json(tweet);
+	}catch(e){
+		c.status(404);
+		return c.json({message: 'user not found'});
+	}
+})
+
+//ユーザー名とツイートの一覧の取得
+app.get('/tweets', async c => {
+	const users = await prisma.user.findMany({
+		include: {
+			tweets: true
+		}
+	})
+	return c.json(users);
 })
 
 const port = 9000;

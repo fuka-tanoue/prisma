@@ -11,13 +11,28 @@ model User {
   id      Int      @id @default(autoincrement())
   email   String   @unique
   Profile Profile?
+  tweets  Tweet[]
 }
 
 model Profile {
   id           Int    @id @default(autoincrement())
   name         String
   phone_number String
-  userId       Int    @unique
+  userId       Int    @unique //userに対して1:1の関係
   address      String
   user         User   @relation(fields: [userId], references: [id])
+}
+
+enum Status {
+  DRAFT
+  PUBLISHED
+}
+
+model Tweet {
+  id      Int    @id @default(autoincrement())
+  title   String
+  content String
+  userId  Int //userに対して1:Nの関係
+  status  Status @default(DRAFT)
+  user    User   @relation(fields: [userId], references: [id])
 }
