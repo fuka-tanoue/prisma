@@ -24,15 +24,22 @@ model Profile {
 }
 
 enum Status {
-  DRAFT
-  PUBLISHED
+  DRAFT //下書き
+  PUBLISHED //公開済み
 }
 
 model Tweet {
-  id      Int    @id @default(autoincrement())
-  title   String
-  content String
-  userId  Int //userに対して1:Nの関係
-  status  Status @default(DRAFT)
-  user    User   @relation(fields: [userId], references: [id])
+  id       Int       @id @default(autoincrement())
+  title    String
+  content  String
+  userId   Int //userに対して1:Nの関係
+  status   Status    @default(DRAFT)
+  user     User      @relation(fields: [userId], references: [id])
+  hashtags HashTag[] //tweetに対してN:Mの関係
+}
+
+model HashTag {
+  id     Int     @id @default(autoincrement())
+  name   String  @unique
+  tweets Tweet[] //tweetに対してN:Mの関係
 }

@@ -156,6 +156,11 @@ app.post('/users/:id/tweet', async c => {
 				title:body.title,
 				content: body.content,
 				userId: user.id,
+				hashtags: {
+					create: body.hashtags.map((hashtag: string) => ({
+						name: hashtag
+					}))
+				}
 			}
 		})
 		return c.json(tweet);
@@ -174,6 +179,58 @@ app.get('/tweets', async c => {
 	})
 	return c.json(users);
 })
+
+//指定したidのユーザー情報とツイートの取得
+app.get('users/:id/drafts',async c => {
+	const {id} = c.req.param();
+	//transactionは複数のクエリを一つのトランザクションとして実行する
+	//どちらかが失敗した場合、全てのクエリがロールバックされる
+	const [user,tweet]=await prisma.$transaction([
+		prisma.user.findUnique({
+			where: {
+				id: Number(id)
+			}
+		}),prisma.tweet.findMany({
+			where: {
+				userId: Number(id),
+					status: 'DRAFT'
+				}
+			})
+		])
+	return c.json({user,tweet});
+}
+)
+
+//ユーザーのプロフィールを更新
+app.post('/create_profile', async c => {
+	const body	= await c.req.json();
+	await prisma.$transaction(async (prisma) => {
+		const user = await prisma.user.findFirst({
+			where: {
+				email: body.email
+			}
+		})
+		if(user){
+			throw new Error('User already exists');
+		}
+		const newUser = await prisma.user.create({
+			data: {
+				email: body.email
+			}
+		})
+		await prisma.profile.create({
+			data: {
+				name: body.name,
+				phone_number: body.phone_number,
+				address: body.address,
+				userId: newUser.id
+			}
+		})
+		return c.text('Profile created');
+	}
+)
+}
+)
 
 const port = 9000;
 console.log(`Server is running on port ${port}`);
